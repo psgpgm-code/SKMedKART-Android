@@ -1353,6 +1353,16 @@ window.savePurchase=async()=>{
   }catch(e){alert('Could not save purchase: '+e.message)}
 };
 
+window.viewPurchaseDetails=id=>{
+ const p=purchases.find(x=>String(x.id)===String(id));
+ if(!p)return alert('Purchase record not found.');
+ const product=products.find(x=>String(x.id)===String(p.productId));
+ const total=Number(p.purchasePriceWithGst??(Number(p.purchasePrice||0)*(1+Number(p.purchaseGstRate||0)/100)));
+ const returned=Math.max(0,Number(p.returnedToSupplierQty||0));
+ const remaining=Math.max(0,Number(p.qty||0)-returned);
+ $('billModalContent').innerHTML='<div class="section"><button class="secondary" style="float:right" onclick="closeBillView()">✕ Close</button><h3>👁 Purchase Details</h3><div class="itemrow"><b>'+esc(p.productName||p.medicine||p.name||product?.name||'-')+'</b><div class="small" style="margin-top:8px"><b>Purchase ID:</b> '+esc(p.id||'-')+'<br><b>Category:</b> '+esc(p.category||p.cat||product?.category||product?.cat||'-')+'<br><b>Schedule:</b> '+esc(p.schedule||'-')+'<br><b>Quantity:</b> '+Number(p.qty||0)+'<br><b>Purchase Date:</b> '+esc(p.purchaseDate||'-')+'<br><b>Manufacturer:</b> '+esc(p.manufacturer||p.manufacturerDetails||product?.manufacturer||product?.manufacturerDetails||'-')+'<br><b>Supplier:</b> '+esc(p.supplier||p.supplierName||'-')+'<br><b>Invoice No.:</b> '+esc(p.invoice||p.invoiceNo||'-')+'<br><b>Batch No.:</b> '+esc(p.batchNumber||p.batch||'-')+'<br><b>Expiry Date:</b> '+esc(p.expiryDate||'-')+'<br><b>Purchase Price:</b> ₹'+Number(p.purchasePrice||0).toFixed(2)+'<br><b>GST:</b> '+Number(p.purchaseGstRate||0).toFixed(2)+'%<br><b>Purchase Price + GST:</b> ₹'+total.toFixed(2)+'<br><b>MRP:</b> ₹'+Number(p.mrp||0).toFixed(2)+'<br><b>Selling Price:</b> ₹'+Number(p.sellingPrice||product?.price||0).toFixed(2)+'<br><b>Minimum Stock:</b> '+Number(p.minQty??product?.lowStockLevel??0)+'<br><b>Supplier Returned:</b> '+returned+'<br><b>Remaining from Purchase:</b> '+remaining+'</div></div></div>';
+ $('billModal').classList.remove('hidden');
+};
 window.renderPurchases=()=>{
  renderSupplierReturnPanel();
  const input=$('purchaseSearch'),box=$('purchases');
@@ -1414,7 +1424,7 @@ function purchaseRow(p){
  const totalQty=Math.max(0,Number(p.qty||0));
  const returnedQty=Math.max(0,Number(p.returnedToSupplierQty||0));
  const remainingQty=Math.max(0,totalQty-returnedQty);
- return '<div class="itemrow"><b>'+esc(p.productName||p.medicine||p.name||'-')+'</b> • Qty '+totalQty+(returnedQty?' • Supplier Returned '+returnedQty:'')+'<br><span class="small">'+(p.manufacturer||p.manufacturerDetails?('Manufacturer: '+esc(p.manufacturer||p.manufacturerDetails)+' • '):'')+esc(p.supplier||p.supplierName||'-')+' • Batch '+esc(p.batchNumber||p.batch||'-')+' • Exp '+esc(p.expiryDate||'-')+' • Purchase ₹'+Number(p.purchasePrice||0).toFixed(2)+' + GST '+Number(p.purchaseGstRate||0).toFixed(2)+'% = ₹'+Number(p.purchasePriceWithGst??(Number(p.purchasePrice||0)*(1+Number(p.purchaseGstRate||0)/100))).toFixed(2)+'</span><div class="actions"><button class="secondary" type="button" data-edit-purchase="'+pid+'" onclick="window.editPurchase(this.dataset.editPurchase)">✏️ Edit Purchase</button>'+(remainingQty>0?'<button class="danger" type="button" data-return-purchase="'+pid+'" onclick="window.returnToSupplier(this.dataset.returnPurchase)">↩ Return to Supplier</button>':'<span class="returnedBadge">✓ Fully Returned to Supplier</span>')+'<button class="danger" type="button" data-delete-purchase="'+pid+'" onclick="window.deletePurchase(this.dataset.deletePurchase)">🗑️ Delete Purchase</button></div></div>'}
+ return '<div class="itemrow"><b>'+esc(p.productName||p.medicine||p.name||'-')+'</b> • Qty '+totalQty+(returnedQty?' • Supplier Returned '+returnedQty:'')+'<br><span class="small">'+(p.manufacturer||p.manufacturerDetails?('Manufacturer: '+esc(p.manufacturer||p.manufacturerDetails)+' • '):'')+esc(p.supplier||p.supplierName||'-')+' • Batch '+esc(p.batchNumber||p.batch||'-')+' • Exp '+esc(p.expiryDate||'-')+' • Purchase ₹'+Number(p.purchasePrice||0).toFixed(2)+' + GST '+Number(p.purchaseGstRate||0).toFixed(2)+'% = ₹'+Number(p.purchasePriceWithGst??(Number(p.purchasePrice||0)*(1+Number(p.purchaseGstRate||0)/100))).toFixed(2)+'</span><div class="actions"><button class="secondary" type="button" data-view-purchase="'+pid+'" onclick="window.viewPurchaseDetails(this.dataset.viewPurchase)">👁 View Purchase Details</button><button class="secondary" type="button" data-edit-purchase="'+pid+'" onclick="window.editPurchase(this.dataset.editPurchase)">✏️ Edit Purchase</button>'+(remainingQty>0?'<button class="danger" type="button" data-return-purchase="'+pid+'" onclick="window.returnToSupplier(this.dataset.returnPurchase)">↩ Return to Supplier</button>':'<span class="returnedBadge">✓ Fully Returned to Supplier</span>')+'<button class="danger" type="button" data-delete-purchase="'+pid+'" onclick="window.deletePurchase(this.dataset.deletePurchase)">🗑️ Delete Purchase</button></div></div>'}
 
 window.returnToSupplier=async id=>{
  const purchase=purchases.find(x=>String(x.id)===String(id));
