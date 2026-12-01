@@ -1,6 +1,10 @@
 name: Build SKMedKART Admin Play AAB
 
 on:
+  push:
+    paths:
+      - "admin-play-wrapper/**"
+      - ".github/workflows/build-admin-play-wrapper.yml"
   workflow_dispatch:
 
 jobs:
